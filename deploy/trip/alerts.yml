@@ -1,0 +1,20 @@
+groups:
+  - name: trip
+    rules:
+      - alert: TripTargetDown
+        expr: up{job="trip"} == 0
+        for: 30s
+        annotations:
+          summary: 无法抓取指标，请检查 API 进程与容器网络
+      - alert: TripNotReady
+        expr: trip_ready{job="trip"} == 0
+        for: 30s
+        annotations:
+          summary: 服务暂停接单，请检查维护标记
+      - alert: TripHighErrors
+        expr: |
+          (increase(trip_errors_total[5m]) / increase(trip_requests_total[5m]) > 0.05)
+          and (increase(trip_requests_total[5m]) >= 20)
+        for: 1m
+        annotations:
+          summary: 近五分钟 HTTP 服务端错误占比超过 5%

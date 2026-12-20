@@ -1,0 +1,4 @@
+**
+!pyproject.toml
+!uv.lock
+!examples/08-engineering/travel_app/*.py

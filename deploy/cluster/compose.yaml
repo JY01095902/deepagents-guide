@@ -1,0 +1,70 @@
+name: trip-cluster
+x-api: &api
+  build:
+    context: ../..
+    dockerfile: deploy/cluster/Dockerfile
+  depends_on:
+    mongo: {condition: service_healthy}
+    redis: {condition: service_healthy}
+  environment: &common
+    TRIP_ALICE_TOKEN: ${TRIP_ALICE_TOKEN:?Set Alice token}
+    TRIP_BOB_TOKEN: ${TRIP_BOB_TOKEN:?Set Bob token}
+    MONGO_URI: mongodb://mongo:27017
+    REDIS_URL: redis://redis:6379/0
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/readyz', timeout=6).close()"]
+    interval: 5s
+    timeout: 7s
+    retries: 8
+    start_period: 15s
+  stop_grace_period: 30s
+  networks: [front, storage]
+services:
+  nginx:
+    image: nginx:1.28-alpine
+    volumes: ["./nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    ports: ["127.0.0.1:8080:8080"]
+    networks: [front]
+    depends_on:
+      api-a: {condition: service_healthy}
+      api-b: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/gateway-health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+  api-a:
+    <<: *api
+    environment:
+      <<: *common
+      INSTANCE: a
+  api-b:
+    <<: *api
+    environment:
+      <<: *common
+      INSTANCE: b
+  mongo:
+    image: mongo:8.0
+    volumes: ["checkpoints:/data/db"]
+    networks: [storage]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ping:1}).ok ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "always"]
+    volumes: ["locks:/data"]
+    networks: [storage]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+networks:
+  front: {}
+  storage:
+    internal: true
+volumes:
+  checkpoints: {}
+  locks: {}

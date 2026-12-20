@@ -1,0 +1,6 @@
+# Optional loopback ports for deterministic cross-instance tests.
+services:
+  api-a:
+    ports: ["127.0.0.1:8011:8000"]
+  api-b:
+    ports: ["127.0.0.1:8012:8000"]

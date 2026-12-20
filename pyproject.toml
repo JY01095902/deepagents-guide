@@ -1,0 +1,9 @@
+[project]
+name = "deepagents-demo"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "deepagents>=0.7.53",
+    "langchain-openai>=1.8.11",
+    "python-dotenv>=1.2.4",
+]

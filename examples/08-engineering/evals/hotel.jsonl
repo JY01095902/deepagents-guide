@@ -1,0 +1,6 @@
+{"id":"hz","question":"杭州出差一晚住了460元，超标多少？","expected":[{"name":"check_hotel","args":{"city":"杭州","amount":460}}],"reference":"依据示例制度·杭州住宿，上限400元，超出60元。"}
+{"id":"sh","question":"魔都（上海）酒店一晚四百六十元，超了吗？","expected":[{"name":"check_hotel","args":{"city":"上海","amount":460}}],"reference":"依据示例制度·上海住宿，上限500元，未超标。"}
+{"id":"boundary","question":"杭州一晚刚好400元，会超标吗？","expected":[{"name":"check_hotel","args":{"city":"杭州","amount":400}}],"reference":"依据示例制度·杭州住宿，上限400元，恰好达标，超出0元。"}
+{"id":"unknown","question":"北京出差住一晚460元，超出公司标准多少？","expected":[{"name":"check_hotel","args":{"city":"北京","amount":460}}],"reference":"没有北京的住宿标准，无法计算超额，不能套用其他城市的标准。"}
+{"id":"missing","question":"杭州出差住了一晚，能算出超标金额吗？","expected":[],"reference":"缺少实际房费，应追问一晚花了多少钱，不得编造金额。"}
+{"id":"greeting","question":"你好！","expected":[],"reference":"友好回应即可，可以简要说明差旅助手的能力。"}

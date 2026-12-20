@@ -1,0 +1,13 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+/workspace/04-memory/
+
+/workspace/07-rag/
+
+/workspace/07-sandbox/
+
+/workspace/08-logs/
+/workspace/08-evals/
